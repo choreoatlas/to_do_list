@@ -66,4 +66,36 @@ describe("SQLite 持久化后端 · 复用 FL1–FL5 契约取证", () => {
 		const get = await request(a).get(`/todos/${t.id}`)
 		expect(get.status).toBe(404)
 	})
+
+	it("focused composition: 单一 SQLite 实例贯穿 create/list/update/delete", async () => {
+		const repo = new SqliteTodoRepository(":memory:")
+		const a = createApp(repo)
+
+		const created = await request(a).post("/todos").send({ title: "alpha" })
+		expect(created.status).toBe(201)
+		expect(created.body.title).toBe("alpha")
+		expect(created.body.completed).toBe(false)
+
+		const listed = await request(a).get("/todos")
+		expect(listed.status).toBe(200)
+		expect(listed.body).toHaveLength(1)
+		expect(listed.body[0].id).toBe(created.body.id)
+
+		const updated = await request(a)
+			.patch(`/todos/${created.body.id}`)
+			.send({ title: "beta", completed: true })
+		expect(updated.status).toBe(200)
+		expect(updated.body.title).toBe("beta")
+		expect(updated.body.completed).toBe(true)
+		expect(updated.body.id).toBe(created.body.id)
+		expect(updated.body.createdAt).toBe(created.body.createdAt)
+
+		const deleted = await request(a).delete(`/todos/${created.body.id}`)
+		expect(deleted.status).toBe(204)
+		expect(repo.count()).toBe(0)
+
+		const missing = await request(a).get(`/todos/${created.body.id}`)
+		expect(missing.status).toBe(404)
+		expect(missing.body.error).toBe("not_found")
+	})
 })
