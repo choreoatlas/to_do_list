@@ -1,0 +1,29 @@
+.git
+.github
+node_modules
+dist
+build
+coverage
+*.log
+*.tsbuildinfo
+.DS_Store
+
+# Secrets and credentials must never enter the Docker build context.
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+credentials*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/id_rsa*
+**/credentials*
+
+# CI orchestration and documentation are not image inputs.
+Dockerfile*
+Makefile
+scripts/
+docs/
