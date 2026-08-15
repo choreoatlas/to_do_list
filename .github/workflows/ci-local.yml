@@ -1,0 +1,44 @@
+name: CI Local
+
+on:
+  # Keep this manual until the macOS runner has passed the soak checklist in
+  # docs/local-ci.md. The existing GitHub-hosted workflow remains the fallback.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Local Docker CI
+    runs-on: [self-hosted, macOS, local-ci]
+    timeout-minutes: 60
+    env:
+      CI: "true"
+      LOCAL_CI_RUN_ID: ci-${{ github.run_id }}-${{ github.run_attempt }}
+
+    steps:
+      - name: Checkout
+        # actions/checkout v4.2.2; keep the SHA updated with Dependabot/Renovate.
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          clean: true
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Preflight
+        shell: bash
+        run: ./scripts/ci/preflight.sh
+
+      - name: Run CI
+        shell: bash
+        run: ./scripts/ci/run.sh
+
+      - name: Cleanup
+        if: always()
+        shell: bash
+        run: ./scripts/ci/cleanup.sh
