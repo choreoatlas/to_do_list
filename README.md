@@ -13,6 +13,12 @@ material truth (Git / CI / DB)
   → governance_loop（准入治理）
 ```
 
+### 结构层 DAG
+
+下图只表达静态实体及 `depends_on` 关系，不表达运行时闭环、时间序列、证据流、`stale` 或 `rejudge`。
+
+![to_do_list 结构层 DAG](docs/architecture/structural_dag_v0_1.svg)
+
 ### function_loop（5 条能力路径）
 
 | # | function_loop | 典型 execution_loop 组合 | 契约要点 |
